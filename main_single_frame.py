@@ -1,12 +1,8 @@
 """Detects vehicles/pedestrians and says whether there is an accident (the 'accident' class from YOLOv8).
 
 Examples:
-    python main.py --folder tumtraf_yolo/val/images --weights best.pt   # random image from the folder
-    python main.py --image photo.png --weights best.pt --acc-conf 0.4
-
-Project command:
-    python YOLOv8/main.py --folder YOLOv8/tumtraf_yolo/val/images --weights YOLOv8/best.pt
-    python YOLOv8/main.py --image YOLOv8/tumtraf_yolo/val/images/img.png --weights YOLOv8/best.pt
+    python main_single_frame.py --folder Data/yolo_frames/val/images --weights YOLOv8/best.pt      (random image from the folder)
+    python main_single_frame.py --image Data/yolo_frames/val/images/img.png --weights YOLOv8/best.pt
 """
 import argparse
 import random
@@ -42,7 +38,7 @@ def main():
     ap.add_argument('--conf', type=float, default=0.25, help='general detection threshold')
     ap.add_argument('--acc-conf', type=float, default=0.35, help='threshold for the accident class')
     ap.add_argument('--imgsz', type=int, default=960)
-    ap.add_argument('--out', default='result.jpg')
+    ap.add_argument('--out', default='Output/output_single_frame/result.jpg')
     args = ap.parse_args()
 
     import cv2
@@ -66,8 +62,10 @@ def main():
         cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), color, 6 if name == 'accident' else 2)
         cv2.putText(img, f'{name} {conf:.2f}', (int(x1), max(int(y1) - 6, 14)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.9, color, 2)
-    cv2.imwrite(args.out, img)
-    print(f'Annotated image saved to {args.out}')
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out), img)
+    print(f'Annotated image saved to {out}')
 
 
 if __name__ == '__main__':

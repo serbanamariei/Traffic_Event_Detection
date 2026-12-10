@@ -1,14 +1,9 @@
 """Detects accidents over many frames (images extracted from videos) and says when they happen.
 
 Examples:
-    python main_frames.py --folder frames/ --weights best.pt
-    python main_frames.py --folder frames/video1 --weights best.pt --acc-conf 0.4 --min-frames 5
-    python main_frames.py --folder frames/ --weights best.pt --video --fps 25 --stride 2 --batch 2
-
-Project commands:
-    python YOLOv8/main_frames.py --folder YOLOv8/tumtraf_yolo/val/video_frames --weights YOLOv8/best.pt
-    python YOLOv8/main_frames.py --folder YOLOv8/tumtraf_yolo/val/video_frames --weights YOLOv8/best.pt --acc-conf 0.4 --min-frames 5
-    python YOLOv8/main_frames.py --folder YOLOv8/tumtraf_yolo/val/video_frames --weights YOLOv8/best.pt --video --fps 25 --stride 2 --batch 2
+    python main_frames.py --folder Data/yolo_frames/val/video_frames --weights YOLOv8/best.pt
+    python main_frames.py --folder Data/yolo_frames/val/video_frames --weights YOLOv8/best.pt --acc-conf 0.4 --min-frames 5
+    python main_frames.py --folder Data/yolo_frames/val/video_frames --weights YOLOv8/best.pt --video --fps 25 --stride 2 --batch 2
 
 """
 import os
@@ -155,7 +150,8 @@ def main():
     ap.add_argument('--fps', type=float, default=30.0, help='fps of the frames (used for time when file names have no timestamp)')
     ap.add_argument('--device', default=None, help="e.g. 'cpu' or '0' (default: automatic)")
     ap.add_argument('--save-all', action='store_true', help='save every annotated frame, not only those with an accident')
-    ap.add_argument('--out', default='output')
+    ap.add_argument('--video', action='store_true', help='write one annotated mp4 per sequence')
+    ap.add_argument('--out', default='Output/output_frames')
     args = ap.parse_args()
 
     import cv2
@@ -177,6 +173,7 @@ def main():
         has_ts = all(t is not None for t in tss)
         when = (lambda i: tss[i] - tss[0]) if has_ts else (lambda i: i * args.stride / args.fps)
         print(f'\nSequence: {name} ({len(files)} frames)', flush=True)
+        writer = None
 
         n = len(files)
         flags, best = [False] * n, [0.0] * n
@@ -199,13 +196,23 @@ def main():
                     for c, big, inv in accs:
                         rows_csv.append([name, files[j].name, round(when(j), 2), round(c, 3), len(inv)]
                                         + [round(v) for v in big])
+                    img = None
+                    if accs or args.save_all or args.video:
+                        img = draw(res.orig_img, dets, accs)
                     if accs or args.save_all:
                         (out / name).mkdir(parents=True, exist_ok=True)
-                        img = draw(res.orig_img, dets, accs)
                         cv2.imencode('.jpg', img)[1].tofile(str(out / name / (files[j].stem + '.jpg')))
+                    if args.video:
+                        if writer is None:
+                            writer = cv2.VideoWriter(str(out / f'{name}.mp4'), cv2.VideoWriter_fourcc(*'mp4v'),
+                                                     args.fps / max(1, args.stride), (img.shape[1], img.shape[0]))
+                        writer.write(img)
                 del imgs, results   # free the chunk before loading the next one
             done = min(start + args.batch, n)
             print(f'  {done}/{n}', flush=True)
+
+        if writer is not None:
+            writer.release()
 
         min_frames = max(1, min(args.min_frames, len(files)))
         runs = [r for r in find_runs(flags, args.max_gap) if r[2] >= min_frames]

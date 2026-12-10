@@ -3,7 +3,7 @@ import glob
 import cv2
 from pathlib import Path
 
-VIDEO_FOLDER = Path(__file__).parent / 'videos'
+VIDEO_FOLDER = Path(__file__).parent / 'Data' / 'videos'
 
 def extract_video_frames(step_s=0.1):
 
@@ -28,7 +28,7 @@ def extract_video_frames(step_s=0.1):
                 break
 
             if i % every == 0:
-                t = 1700000000 + i / fps
+                t = 10000000000 + i / fps
 
                 filename = f'{int(t)}_{int((t % 1) * 1e9):09d}_camera.png'
 

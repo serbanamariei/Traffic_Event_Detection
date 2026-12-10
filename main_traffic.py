@@ -1,10 +1,6 @@
 """
 Examples:
-    python main_traffic.py --folder frames/ --weights best.pt
-    python main_traffic.py --folder frames/ --weights best.pt --out results/
-
-Priject Command:
-    python YOLOv8/main_traffic.py --folder YOLOv8/tumtraf_yolo/val/video_frames --weights YOLOv8/best.pt
+    python main_traffic.py --folder Data/yolo_frames/val/video_frames --weights YOLOv8/best.pt
 
 Thresholds and options (tracker, video, accident mode, colors, ...) are in TUNING / COLORS below.
 """

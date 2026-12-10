@@ -56,8 +56,8 @@ acc = [c for name, c, _ in dets if name == 'accident' and c >= acc_conf]
 ```bash
 pip install ultralytics opencv-python
 cd YOLOv8
-python main.py --folder path/to/images --weights best.pt          # random image from a folder
-python main.py --image photo.png --weights best.pt --acc-conf 0.4   # one image
+python main_single_frame.py --folder path/to/images --weights best.pt          # random image from a folder
+python main_single_frame.py --image photo.png --weights best.pt --acc-conf 0.4   # one image
 ```
 
 The script prints the detected objects and either `ACCIDENT DETECTED (confidence ...)` or `No accident detected.`, and saves an annotated image (`result.jpg` by default). Red box = accident, green boxes = other objects.
