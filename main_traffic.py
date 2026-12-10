@@ -828,7 +828,7 @@ def get_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--folder', required=True, help='folder with frames; every sub-folder is one sequence')
     ap.add_argument('--weights', default='best.pt')
-    ap.add_argument('--out', default='output_traffic')
+    ap.add_argument('--out', default='Output/output_traffic')
     return argparse.Namespace(**{**TUNING, **vars(ap.parse_args(argv))})
 
 
